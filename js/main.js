@@ -242,9 +242,6 @@ const photos = [
     document.getElementById("statPhotoCount").textContent = galleryStats.photos;
     document.getElementById("statLocationCount").textContent = galleryStats.locations;
 
-    const heroVideoUrl =
-      "https://stream.mux.com/Aa02T7oM1wH5Mk5EEVDYhbZ1ChcdhRsS2m1NYyx4Ua1g.m3u8";
-
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -321,37 +318,23 @@ const photos = [
     const heroVideo =
       document.getElementById("heroVideo");
 
-    if (!reduceMotion) {
-      if (window.Hls && Hls.isSupported()) {
-        const hls = new Hls({
-          enableWorker: true,
-          lowLatencyMode: true
-        });
+    /* Hero video: self-hosted local MP4, muted autoplay, poster fallback. */
+    if (heroVideo) {
+      heroVideo.muted = true;
+      heroVideo.playsInline = true;
 
-        hls.loadSource(heroVideoUrl);
-        hls.attachMedia(heroVideo);
-
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          heroVideo.play().catch(() => {});
+      if (reduceMotion) {
+        heroVideo.removeAttribute("autoplay");
+        heroVideo.pause();
+        heroVideo.classList.add("is-hidden");
+      } else {
+        if (!heroVideo.getAttribute("src")) {
+          heroVideo.src = "assets/videos/hero.mp4";
+        }
+        heroVideo.play().catch(() => {});
+        heroVideo.addEventListener("error", () => {
+          heroVideo.classList.add("is-hidden");
         });
-
-        hls.on(Hls.Events.ERROR, (_, data) => {
-          if (data.fatal) {
-            hls.destroy();
-            heroVideo.load();
-            heroVideo.play().catch(() => {});
-          }
-        });
-
-        window.addEventListener("beforeunload", () => {
-          hls.destroy();
-        });
-      } else if (
-        heroVideo.canPlayType(
-          "application/vnd.apple.mpegurl"
-        )
-      ) {
-        heroVideo.src = heroVideoUrl;
       }
     }
 
